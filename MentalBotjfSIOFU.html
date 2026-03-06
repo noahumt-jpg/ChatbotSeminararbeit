@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mentalbot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css?family=Nunito:400,700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root{
+      --bg: #f2f5fa;
+      --card: #ffffff;
+      --card2: #f7faff;
+      --border: #e7eaf5;
+      --text: #121441;
+      --muted: #72768a;
+
+      --grad1: #5c70f2;
+      --grad2: #5fd3bc;
+
+      --userBubble: #5c70f2;
+      --botBubble: #edeeff;
+
+      --shadow: 0 8px 30px rgba(0,0,0,0.08);
+
+      --scrollTrack: rgba(0,0,0,0.08);
+      --scrollThumb: rgba(92,112,242,0.45);
+      --scrollThumbHover: rgba(92,112,242,0.65);
+
+      --avatarSize: 34px;
+      --avatarRing: rgba(92,112,242,0.25);
+    }
+
+    @media (prefers-color-scheme: dark){
+      :root{
+        --bg: #0f1320;
+        --card: #12182a;
+        --card2: #0f1628;
+        --border: #1f2a44;
+        --text: #e9ecff;
+        --muted: #aab2d6;
+
+        --grad1: #6a7dff;
+        --grad2: #44d7c1;
+
+        --userBubble: #6a7dff;
+        --botBubble: #1b2340;
+
+        --shadow: 0 10px 35px rgba(0,0,0,0.35);
+
+        --scrollTrack: rgba(255,255,255,0.10);
+        --scrollThumb: rgba(255,255,255,0.25);
+        --scrollThumbHover: rgba(255,255,255,0.35);
+
+        --avatarRing: rgba(255,255,255,0.18);
+      }
+    }
+
+    html[data-theme="light"]{
+      --bg: #f2f5fa;
+      --card: #ffffff;
+      --card2: #f7faff;
+      --border: #e7eaf5;
+      --text: #121441;
+      --muted: #72768a;
+
+      --grad1: #5c70f2;
+      --grad2: #5fd3bc;
+
+      --userBubble: #5c70f2;
+      --botBubble: #edeeff;
+
+      --shadow: 0 8px 30px rgba(0,0,0,0.08);
+
+      --scrollTrack: rgba(0,0,0,0.08);
+      --scrollThumb: rgba(92,112,242,0.45);
+      --scrollThumbHover: rgba(92,112,242,0.65);
+
+      --avatarRing: rgba(92,112,242,0.25);
+    }
+
+    html[data-theme="dark"]{
+      --bg: #0f1320;
+      --card: #12182a;
+      --card2: #0f1628;
+      --border: #1f2a44;
+      --text: #e9ecff;
+      --muted: #aab2d6;
+
+      --grad1: #6a7dff;
+      --grad2: #44d7c1;
+
+      --userBubble: #6a7dff;
+      --botBubble: #1b2340;
+
+      --shadow: 0 10px 35px rgba(0,0,0,0.35);
+
+      --scrollTrack: rgba(255,255,255,0.10);
+      --scrollThumb: rgba(255,255,255,0.25);
+      --scrollThumbHover: rgba(255,255,255,0.35);
+
+      --avatarRing: rgba(255,255,255,0.18);
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin:0; padding:0;
+      font-family:'Nunito', Arial, sans-serif;
+      background: var(--bg);
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      padding: 24px 18px;
+      color: var(--text);
+    }
+
+    .app-wrap{
+      width: min(980px, 100%);
+      display:flex;
+      justify-content:center;
+      position: relative;
+    }
+
+    .chat-container{
+      width: 390px;
+      max-width: 97vw;
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+      height: 590px;
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .chat-header{
+      background: linear-gradient(90deg, var(--grad1) 60%, var(--grad2) 100%);
+      color:#fff;
+      padding: 18px 0 14px 0;
+      text-align:center;
+      font-size: 1.15em;
+      font-weight: 800;
+      letter-spacing: .6px;
+      box-shadow: 0 2px 12px rgba(92,112,242,0.14);
+      user-select:none;
+      position: relative;
+    }
+
+    .header-actions{
+      position:absolute;
+      right: 10px;
+      top: 10px;
+      display:flex;
+      gap: 8px;
+      align-items:center;
+    }
+
+    .icon-btn{
+      border:none;
+      background: rgba(255,255,255,0.16);
+      color:#fff;
+      cursor:pointer;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-weight: 800;
+      transition: transform .12s, background .15s;
+      display:flex;
+      align-items:center;
+      gap: 6px;
+    }
+    .icon-btn:hover{ transform: scale(1.03); background: rgba(255,255,255,0.22); }
+
+    .chat-box{
+      flex:1;
+      padding: 16px 14px;
+      overflow-y:auto;
+      background: var(--card2);
+      display:flex;
+      flex-direction:column;
+      gap: 11px;
+      scroll-behavior:smooth;
+    }
+
+    .msg-row{
+      display:flex;
+      align-items:flex-end;
+      gap: 10px;
+      max-width: 100%;
+    }
+    .msg-row.user{ justify-content:flex-end; }
+    .msg-row.bot{ justify-content:flex-start; }
+
+    .avatar{
+      width: var(--avatarSize);
+      height: var(--avatarSize);
+      border-radius: 999px;
+      overflow:hidden;
+      flex: 0 0 auto;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.10);
+      border: 2px solid var(--avatarRing);
+      background: rgba(255,255,255,0.25);
+      display:grid;
+      place-items:center;
+    }
+    .avatar img{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display:block;
+    }
+    .avatar-fallback{
+      font-weight: 900;
+      font-size: 13px;
+      color: rgba(255,255,255,0.95);
+      letter-spacing: .2px;
+      user-select:none;
+    }
+    .msg-row.bot .avatar-fallback{
+      color: rgba(18,20,65,0.85);
+    }
+    @media (prefers-color-scheme: dark){
+      .msg-row.bot .avatar-fallback{ color: rgba(233,236,255,0.85); }
+    }
+    html[data-theme="dark"] .msg-row.bot .avatar-fallback{ color: rgba(233,236,255,0.85); }
+    html[data-theme="light"] .msg-row.bot .avatar-fallback{ color: rgba(18,20,65,0.85); }
+
+    .message{
+      padding: 10px 14px;
+      border-radius: 18px;
+      max-width: 78%;
+      word-wrap: break-word;
+      display:inline-block;
+      font-size: 1em;
+      margin-bottom: 2px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      transition: transform 0.14s;
+      line-height: 1.25;
+      white-space: pre-wrap;
+    }
+    .message.user{
+      background: var(--userBubble);
+      color:#fff;
+      border-radius: 18px 18px 4px 18px;
+    }
+    .message.bot{
+      background: var(--botBubble);
+      color: var(--text);
+      border-radius: 18px 18px 18px 4px;
+    }
+    .message:hover{ transform: scale(1.02); }
+
+    .typing-indicator{
+      background: var(--botBubble);
+      padding: 10px 14px;
+      border-radius: 18px 18px 18px 4px;
+      font-style: italic;
+      color: var(--muted);
+      min-width: 60px;
+      width: fit-content;
+      font-size: 15px;
+      letter-spacing: 1px;
+      position: relative;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .typing-indicator .dot{
+      display:inline-block;
+      width: 8px;
+      height: 8px;
+      margin-left: 2px;
+      background: rgba(92,112,242,0.55);
+      border-radius:50%;
+      animation: blink 1.5s infinite both;
+    }
+    .typing-indicator .dot:nth-child(2){ animation-delay:.2s; }
+    .typing-indicator .dot:nth-child(3){ animation-delay:.4s; }
+    @keyframes blink{
+      0%{opacity:.3;}
+      20%{opacity:1;}
+      100%{opacity:.3;}
+    }
+
+    .quickbar{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px 0 12px;
+      background: transparent;
+      border-top: none;
+    }
+
+    .quickbtn{
+      border: 1px solid rgba(92,112,242,0.25);
+      background: rgba(92,112,242,0.12);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 13px;
+      transition: transform .12s, background .15s, border-color .15s;
+    }
+    .quickbtn:hover{
+      transform: scale(1.03);
+      background: rgba(92,112,242,0.18);
+      border-color: rgba(92,112,242,0.35);
+    }
+
+    .input-container{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      border-top: 1px solid var(--border);
+      background: var(--card2);
+      padding: 12px 12px;
+    }
+    .input-container input{
+      flex:1;
+      border-radius: 22px;
+      border: 1px solid rgba(218,223,240,0.65);
+      padding: 11px 16px;
+      font-size: 16px;
+      background: var(--card);
+      outline:none;
+      color: var(--text);
+    }
+    .input-container input::placeholder{ color: rgba(114,118,138,0.85); }
+    .input-container input:focus{
+      border: 1.5px solid rgba(92,112,242,0.85);
+      box-shadow: 0 0 0 4px rgba(92,112,242,0.15);
+    }
+
+    .input-container button{
+      min-width: 92px;
+      background: linear-gradient(90deg, var(--grad1) 70%, var(--grad2) 100%);
+      color:#fff;
+      border:none;
+      border-radius: 20px;
+      padding: 10px 0;
+      font-size: 16px;
+      font-weight: 900;
+      cursor:pointer;
+      transition: transform .12s, filter .15s;
+      box-shadow: 0 2px 10px rgba(92,112,242,0.15);
+    }
+    .input-container button:hover{ transform: scale(1.02); filter: brightness(1.05); }
+
+    .drawer-backdrop{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s;
+      z-index: 40;
+    }
+    .drawer-backdrop.open{
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settings-drawer{
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100vh;
+      width: min(420px, 92vw);
+      background: var(--card);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+      transform: translateX(105%);
+      transition: transform .22s ease;
+      z-index: 50;
+      display:flex;
+      flex-direction:column;
+      border-left: 1px solid rgba(255,255,255,0.04);
+    }
+    .settings-drawer.open{ transform: translateX(0); }
+
+    .drawer-header{
+      padding: 14px 14px;
+      background: linear-gradient(90deg, var(--grad1) 60%, var(--grad2) 100%);
+      color:#fff;
+      font-weight: 900;
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      letter-spacing: .4px;
+    }
+    .drawer-content{
+      padding: 14px;
+      overflow:auto;
+      background: var(--card);
+      height: 100%;
+    }
+
+    h4{
+      margin: 12px 0 8px 0;
+      font-size: 14px;
+      letter-spacing: .2px;
+      color: var(--text);
+    }
+
+    .row{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+    }
+
+    .settings-input,
+    .settings-drawer input[type="text"]{
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid rgba(218,223,240,0.55);
+      border-radius: 10px;
+      font-size: 15px;
+      background: var(--card2);
+      outline:none;
+      color: var(--text);
+    }
+
+    .btn{
+      width:100%;
+      border-radius: 10px;
+      padding: 9px 10px;
+      border:none;
+      background: linear-gradient(90deg, var(--grad1) 60%, var(--grad2) 100%);
+      color:#fff;
+      font-weight: 900;
+      margin-top: 8px;
+      cursor:pointer;
+      font-size: 13px;
+    }
+
+    .btn-ghost{
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.22);
+      width: auto;
+      padding: 8px 10px;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-danger{ background: #f26c70; }
+
+    .keyword-list, .quick-list{
+      margin-top: 10px;
+      max-height: 220px;
+      overflow:auto;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .item{
+      background: var(--card2);
+      margin: 6px 0;
+      padding: 8px 9px;
+      border-radius: 12px;
+      font-size: 14px;
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+    .item strong{ color: var(--grad1); }
+
+    .delete-btn{
+      background: #f26c70;
+      border:none;
+      color:white;
+      padding: 5px 10px;
+      border-radius: 9px;
+      cursor:pointer;
+      font-size: 13px;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .small-note{
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      margin-top: 6px;
+    }
+
+    input[type="file"]{
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px dashed rgba(218,223,240,0.6);
+      background: var(--card2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    input[type="file"]::file-selector-button{
+      background: rgba(92,112,242,0.18);
+      border: 1px solid rgba(92,112,242,0.25);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor:pointer;
+      font-weight: 900;
+      margin-right: 10px;
+    }
+
+    .avatar-settings{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      background: var(--card2);
+      border: 1px solid rgba(255,255,255,0.03);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .avatar-settings .mini{
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      overflow:hidden;
+      border: 2px solid var(--avatarRing);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.10);
+      background: rgba(255,255,255,0.25);
+      flex: 0 0 auto;
+      display:grid;
+      place-items:center;
+    }
+    .avatar-settings .mini img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .avatar-settings .meta{
+      display:flex;
+      flex-direction:column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .avatar-settings .meta .label{ font-weight: 900; font-size: 13px; }
+    .avatar-settings .meta .hint{ font-size: 12px; color: var(--muted); }
+
+    .theme-row{ display:flex; gap: 8px; flex-wrap: wrap; }
+    .pill{
+      border: 1px solid rgba(92,112,242,0.25);
+      background: rgba(92,112,242,0.10);
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 999px;
+      cursor:pointer;
+      font-weight: 900;
+      font-size: 13px;
+    }
+    .pill.active{
+      background: rgba(92,112,242,0.26);
+      border-color: rgba(92,112,242,0.45);
+    }
+
+    .chat-box, .keyword-list, .quick-list, .drawer-content{
+      scrollbar-color: var(--scrollThumb) var(--scrollTrack);
+      scrollbar-width: thin;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-wrap">
+    <div class="chat-container">
+      <div class="chat-header" id="bot-header-name">
+        MentalBot
+        <div class="header-actions">
+          <button class="icon-btn" type="button" id="cycle-theme" title="Theme wechseln">🌓</button>
+          <button class="icon-btn" type="button" id="clear-chat" title="Chat löschen">🗑️</button>
+          <button class="icon-btn" type="button" id="open-settings" title="Einstellungen öffnen">⚙️</button>
+        </div>
+      </div>
+
+      <div class="chat-box" id="chat-box"></div>
+      <div class="quickbar" id="quickbar" aria-label="Quick Buttons"></div>
+
+      <div class="input-container">
+        <input type="text" id="user-input" placeholder="Deine Nachricht..." autocomplete="off"/>
+        <button type="button" id="send-btn">Senden</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+  <aside class="settings-drawer" id="settings-drawer" aria-label="Einstellungen">
+    <div class="drawer-header">
+      <div>⚙️ Einstellungen</div>
+      <button class="btn-ghost" type="button" id="close-settings">✕</button>
+    </div>
+
+    <div class="drawer-content">
+      <h4>Theme</h4>
+      <div class="theme-row" role="group" aria-label="Theme Auswahl">
+        <button class="pill" type="button" id="theme-system">System</button>
+        <button class="pill" type="button" id="theme-light">Light</button>
+        <button class="pill" type="button" id="theme-dark">Dark</button>
+      </div>
+      <div class="small-note">Ohne Storage: Theme wird nicht dauerhaft gespeichert (nur solange die Seite offen ist).</div>
+
+      <h4>Bot-Name</h4>
+      <div class="row">
+        <input class="settings-input" type="text" id="botname-input" placeholder="Neuer Bot-Name" />
+      </div>
+      <button class="btn" type="button" id="save-botname">Bot-Name setzen</button>
+      <div class="small-note">Ohne Storage: Bot-Name bleibt nur bis zum Neuladen.</div>
+
+      <h4>Avatare</h4>
+
+      <div class="avatar-settings" style="margin-top:8px;">
+        <div class="mini" id="bot-avatar-preview"></div>
+        <div class="meta">
+          <div class="label">Bot-Avatar</div>
+          <div class="hint">PNG/JPG – ohne Storage nur temporär</div>
+        </div>
+      </div>
+      <input type="file" id="bot-avatar-file" accept="image/*" />
+      <button class="btn" type="button" id="remove-bot-avatar">Bot-Avatar entfernen</button>
+
+      <div class="avatar-settings" style="margin-top:10px;">
+        <div class="mini" id="user-avatar-preview"></div>
+        <div class="meta">
+          <div class="label">User-Avatar</div>
+          <div class="hint">PNG/JPG – ohne Storage nur temporär</div>
+        </div>
+      </div>
+      <input type="file" id="user-avatar-file" accept="image/*" />
+      <button class="btn" type="button" id="remove-user-avatar">User-Avatar entfernen</button>
+
+      <h4>Chat</h4>
+      <button class="btn btn-danger" type="button" id="clear-chat-drawer">Chat löschen</button>
+      <div class="small-note">Löscht den Verlauf (nur im Speicher) und startet neu mit Begrüßung.</div>
+
+      <h4>Schlagworte hinzufügen</h4>
+      <input type="text" id="keyword" placeholder="Trigger-Wörter (z.B. traurig, down, deprimiert)" />
+      <input type="text" id="response" placeholder="Antwort (Mehrfach: mit || trennen)" />
+      <button class="btn" type="button" id="add-keyword">Hinzufügen</button>
+      <div class="small-note">
+        Mehrere Trigger-Wörter mit <b>Komma</b> trennen.<br/>
+        Mehrfachantworten: z.B. <b>Hi!||Hallo!||Hey!</b> → Bot wählt zufällig.<br/>
+        Ohne Storage: neue Einträge sind nur temporär (bis Reload).
+      </div>
+
+      <div class="keyword-list" id="keyword-list">
+        <h4>Schlagworte</h4>
+      </div>
+
+      <h4>Quick Buttons</h4>
+      <input type="text" id="quick-label" placeholder="Button-Text (z.B. Hilfe)" />
+      <input type="text" id="quick-message" placeholder="Nachricht (die gesendet wird)" />
+      <button class="btn" type="button" id="add-quick">Quick Button hinzufügen</button>
+      <div class="small-note">Ohne Storage: neue Buttons sind nur temporär (bis Reload).</div>
+
+      <div class="quick-list" id="quick-list">
+        <h4>Quick Buttons</h4>
+      </div>
+    </div>
+  </aside>
+
+<script>
+  // ==============================
+  // Theme (ohne speichern)
+  // ==============================
+  const htmlEl = document.documentElement;
+  let currentTheme = "system"; // "system" | "light" | "dark"
+
+  function applyTheme(mode){
+    currentTheme = mode;
+    if (mode === "system") htmlEl.removeAttribute("data-theme");
+    else htmlEl.setAttribute("data-theme", mode);
+    updateThemeUI(mode);
+  }
+  function updateThemeUI(mode){
+    const btnSystem = document.getElementById("theme-system");
+    const btnLight  = document.getElementById("theme-light");
+    const btnDark   = document.getElementById("theme-dark");
+    [btnSystem, btnLight, btnDark].forEach(b => b.classList.remove("active"));
+    if (mode === "system") btnSystem.classList.add("active");
+    if (mode === "light")  btnLight.classList.add("active");
+    if (mode === "dark")   btnDark.classList.add("active");
+  }
+  function cycleTheme(){
+    const cur = currentTheme;
+    const next = (cur === "system") ? "light" : (cur === "light") ? "dark" : "system";
+    applyTheme(next);
+  }
+
+  // ==============================
+  // Avatare (RAM)
+  // ==============================
+  let botAvatarDataUrl = "";
+  let userAvatarDataUrl = "";
+  function getBotAvatar(){ return botAvatarDataUrl || ""; }
+  function getUserAvatar(){ return userAvatarDataUrl || ""; }
+  function setBotAvatar(dataUrl){ botAvatarDataUrl = dataUrl || ""; }
+  function setUserAvatar(dataUrl){ userAvatarDataUrl = dataUrl || ""; }
+
+  // ==============================
+  // Keywords
+  // ==============================
+  let keywords = [
+    { priority: 10, category: "smalltalk", action: "greet", triggers: ["hallo","hey"], response: "Hallo 🤍 Schön, dass du da bist. Wie kann ich dir helfen?" },
+    { priority: 10, category: "smalltalk", action: "bye", triggers: ["tschüss","bye","ciao"], response: "Pass gut auf dich auf 🌱||Bis bald 🤍" },
+
+    { priority: 40, category: "emotion", action: "emotion_sad", triggers: ["traurig","traurigkeit","traurig sein"], response: "Traurigkeit kann sich sehr schwer anfühlen 💙. Es ist okay, dass du dich so fühlst.||Es klingt, als wärst du gerade traurig 😔. Du musst damit nicht allein bleiben." },
+    { priority: 40, category: "emotion", action: "emotion_tired", triggers: ["müde","erschöpft","kaputt","fertig","kraftlos"], response: "Erschöpfung kann sehr belastend sein 😮‍💨. Du musst gerade nicht funktionieren.||Vielleicht braucht dein Körper gerade etwas Ruhe 🌱." },
+    { priority: 40, category: "emotion", action: "emotion_empty", triggers: ["leer","innerlich leer","nichts fühlen"], response: "Diese innere Leere kann beängstigend sein 🕳️. Auch wenn du wenig spürst – du bist nicht wertlos 🤍." },
+    { priority: 40, category: "emotion", action: "emotion_overwhelmed", triggers: ["überfordert","alles zu viel","zu viel"], response: "Wenn alles zu viel wird, kann das sehr erdrückend sein 😔. Du musst das nicht alleine tragen." },
+    { priority: 40, category: "emotion", action: "emotion_lowdrive", triggers: ["antriebslos","keine motivation","keine lust"], response: "Antriebslosigkeit kann sehr frustrierend sein 😕. Du musst gerade nicht funktionieren. Kleine Schritte zählen 🤍." },
+    { priority: 40, category: "emotion", action: "emotion_hopeless", triggers: ["hoffnungslos","sinnlos","bringt nichts"], response: "Hoffnungslosigkeit kann sich sehr schwer anfühlen 🌫️. Auch wenn du es gerade nicht sehen kannst – Unterstützung ist möglich 🤝." },
+    { priority: 40, category: "emotion", action: "emotion_lonely", triggers: ["einsam","allein","niemand da","keiner da"], response: "Einsamkeit kann sehr weh tun 🌙. Auch wenn du dich gerade allein fühlst – du bist nicht allein mit diesem Gefühl 🤍." },
+    { priority: 40, category: "emotion", action: "sleep", triggers: ["nicht schlafen","schlaflos","schlafe schlecht"], response: "Schlafprobleme können sehr zermürbend sein 😮‍💨. Vielleicht hilft es, den Druck rauszunehmen – Ruhe zählt auch ohne Schlaf 🌙." },
+
+    { priority: 45, category: "info", action: "help", triggers: ["hilfe","unterstützung","hilfe brauchen"], response: "Es ist gut, dass du nach Hilfe fragst 🤍. Du musst das nicht allein bewältigen." },
+{
+  priority: 45,
+  category: "emotion",
+  action: "emotion_not_good",
+  triggers: [
+    "mir gehts nicht gut",
+    "mir geht es nicht gut",
+    "mir geht schlecht",
+    "mir gehts schlecht",
+    "es geht mir nicht gut",
+    "es geht mir schlecht",
+    "geht mir nicht gut"
+  ],
+  response:
+    "Das tut mir leid zu hören 🤍.\n" +
+    "Magst du mir sagen, was gerade am meisten belastet – eher Gedanken, Gefühle oder etwas Konkretes, das passiert ist?"
+},
+{
+  priority: 40,
+  category: "emotion",
+  action: "emotion_confused",
+  triggers: [
+    "ich weiß nicht was los ist",
+    "keine ahnung was mit mir ist",
+    "ich fühl mich komisch",
+    "irgendwas stimmt nicht",
+    "fühlt sich falsch an",
+    "alles fühlt sich komisch an"
+  ],
+  response:
+    "Das Gefühl kennen viele 🤍 – wenn man merkt, *dass* etwas nicht stimmt, aber nicht genau was.\n" +
+    "Ist es eher ein Gefühl im Körper, im Kopf oder emotional?"
+},
+    { priority: 55, category: "info", action: "tool_breathing", triggers: ["atemübung","atemübungen","atmen","panik","angst","beruhigen","runterkommen"],
+      response:
+        "Okay – hier ist eine kurze Atemübung (ca. 60 Sekunden) 🌬️\n\n" +
+        "1) Setz dich bequem hin und leg eine Hand auf den Bauch.\n" +
+        "2) Atme 4 Sekunden durch die Nase ein.\n" +
+        "3) Atme 6 Sekunden langsam durch den Mund aus.\n" +
+        "4) Wiederhole das 6–8 Mal.\n\n" +
+        "Wenn du magst: Sag mir danach kurz, ob es eher *etwas besser*, *gleich* oder *schlechter* ist 🤍."
+    },
+
+    { priority: 100, category: "crisis", action: "crisis", noRandom: true, triggers: ["nicht mehr leben","will nicht mehr leben"],
+      response: "Es tut mir leid, dass es dir gerade so schlecht geht 💔. Wenn du daran denkst, nicht mehr leben zu wollen, ist es wichtig, jetzt nicht allein zu bleiben. Bitte wende dich an eine Vertrauensperson oder eine professionelle Hilfestelle 🚨. In Deutschland erreichst du die TelefonSeelsorge unter 0800 111 0 111 oder im Notfall den Notruf 112."
+    },
+    { priority: 100, category: "crisis", action: "crisis", noRandom: true, triggers: ["will sterben","möchte sterben"],
+      response: "Danke, dass du das aussprichst 🖤. Bitte hol dir jetzt Hilfe von außen – du musst da nicht allein durch. In Deutschland: 0800 111 0 111 oder 112."
+    },
+    { priority: 90, category: "crisis", action: "crisis", noRandom: true, triggers: ["selbstverletzung","mich verletzen","selbst verletzen"],
+      response: "Es klingt, als wärst du gerade sehr unter Druck 😞. Bitte hol dir jetzt Unterstützung – bei einer Vertrauensperson oder einer Fachstelle 🆘."
+    },
+
+    { priority: 60, category: "info", action: "info_depression",
+      triggers: ["was ist depression","was sind depressionen","was ist eine depression","depression erklärung","depressionen erklären","definition depression"],
+      response:
+        "Eine Depression ist mehr als „traurig sein“ 🌫️. Sie kann über längere Zeit Stimmung, Denken und Körper stark belasten.\n\n" +
+        "Häufige Anzeichen sind z.B. anhaltende Niedergeschlagenheit oder Leere, Verlust von Interesse/Freude, Erschöpfung, Schlaf- oder Konzentrationsprobleme und negative Gedanken.\n\n" +
+        "Eine Diagnose kann nur eine Fachperson stellen — aber wenn du dich wiedererkennst, ist es absolut okay, Unterstützung zu suchen 🤝.\n\n" +
+        "Magst du sagen, was dich gerade am meisten betrifft: Stimmung, Antrieb, Schlaf oder Gedanken?"
+    },
+    { priority: 60, category: "info", action: "info_symptoms",
+      triggers: ["symptome depression","anzeichen depression","woran erkennt man depression","depression symptome","wie merkt man depression"],
+      response:
+        "Häufige Anzeichen einer Depression können sein:\n" +
+        "• anhaltende Niedergeschlagenheit oder Leere\n" +
+        "• Interessenverlust / weniger Freude\n" +
+        "• Erschöpfung oder Antriebslosigkeit 😮‍💨\n" +
+        "• Schlaf- oder Appetitveränderungen\n" +
+        "• Konzentrationsprobleme\n" +
+        "• Schuld- oder Wertlosigkeitsgefühle\n\n" +
+        "Nicht jede Person hat alles davon. Wichtig ist oft: Es hält an und erschwert den Alltag.\n\n" +
+        "Welche 1–2 Punkte treffen bei dir am ehesten zu?"
+    },
+    { priority: 60, category: "info", action: "info_difference",
+      triggers: ["unterschied depression traurig","depression oder traurig","bin ich nur traurig","nur traurig","ist das depression"],
+      response:
+        "Traurigkeit ist eine normale Emotion und kommt oft in Wellen. Eine Depression hält meist länger an und betrifft häufig mehrere Bereiche (Stimmung, Antrieb, Schlaf, Konzentration, Selbstwert) 🌫️.\n\n" +
+        "Als grober Hinweis: Wenn es über ~2 Wochen sehr häufig da ist und den Alltag deutlich erschwert, kann Unterstützung sinnvoll sein.\n\n" +
+        "Wie lange geht es dir schon so — eher Tage, Wochen oder länger?"
+    },
+    { priority: 60, category: "info", action: "info_causes",
+      triggers: ["ursachen depression","warum depression","wodurch entsteht depression","wie entsteht depression","gründe depression"],
+      response:
+        "Depression hat selten nur *eine* Ursache. Oft kommen mehrere Dinge zusammen:\n" +
+        "• Stress/Überlastung und Schlafmangel\n" +
+        "• belastende Ereignisse (z.B. Verlust, Konflikte)\n" +
+        "• Grübeln, hoher Druck, Perfektionismus\n" +
+        "• auch körperliche Faktoren können mitwirken\n\n" +
+        "Wichtig: Es ist nicht „deine Schuld“ 🤍.\n\n" +
+        "Gab es in letzter Zeit etwas, das sich bei dir stark verändert oder dich besonders belastet hat?"
+    },
+    { priority: 60, category: "info", action: "info_help",
+      triggers: ["was hilft bei depression","hilfe bei depression","depression was tun","depression bewältigen","wie kommt man da raus"],
+      response:
+        "Hilfe bei Depression kann auf mehreren Ebenen ansetzen 🌱:\n" +
+        "• professionelle Unterstützung (Hausarzt, Psychotherapie, Beratung)\n" +
+        "• Stabilisierung im Alltag (Schlaf, Essen, kleine Struktur)\n" +
+        "• soziale Unterstützung (eine Person einweihen)\n\n" +
+        "Geht es dir gerade eher um *sofortige Entlastung* (heute/jetzt) oder um *langfristige Schritte*?"
+    },
+    { priority: 60, category: "info", action: "info_therapy",
+      triggers: ["therapie","psychotherapie","psychologe","therapeut","hausarzt","therapie finden","erstgespräch"],
+      response:
+        "Wenn du Unterstützung suchst, kann ein guter erster Schritt der Hausarzt oder eine psychotherapeutische Sprechstunde sein 🤝.\n\n" +
+        "Praktisch helfen oft:\n" +
+        "• Hausarzttermin (auch um körperliche Ursachen abzuklären)\n" +
+        "• Therapeutensuche + Erstgespräch\n" +
+        "• Beratungsstellen/Selbsthilfegruppen als Überbrückung\n\n" +
+        "Möchtest du eher wissen, *wie* man einen Platz findet, oder *wie* ein Erstgespräch abläuft?"
+    },
+    { priority: 60, category: "info", action: "info_meds",
+      triggers: ["antidepressiva","medikamente","ssri","tabletten"],
+      response:
+        "Antidepressiva können manchen Menschen helfen, besonders bei mittelgradigen bis schweren Depressionen 🩺.\n\n" +
+        "Die Entscheidung sollte immer gemeinsam mit Ärzt:innen getroffen werden, weil Wirkung Zeit braucht und Nebenwirkungen möglich sind.\n\n" +
+        "Geht es dir eher um allgemeine Infos oder hast du konkrete Sorgen dazu?"
+    },
+
+    // Erweiterungen
+    { priority: 40, category: "emotion", action: "emotion_stress", triggers: ["stress","gestresst","angespannt","druck","unter druck","stressig","ich steh unter druck"], response: "Stress kann sich anfühlen, als würdest du innerlich nicht mehr zur Ruhe kommen 😣.||Wollen wir kurz schauen, was gerade am meisten Druck macht?" },
+    { priority: 45, category: "emotion", action: "emotion_anxiety", triggers: ["angst","ängstlich","sorge","sorgen","ich hab angst","habe angst","ich hab so angst"], response: "Angst kann sich richtig überwältigend anfühlen 🫂.||Magst du mir sagen, ob es eher Gedanken sind, ein Körpergefühl (Herz, Atmung) oder eine konkrete Situation?" },
+    { priority: 70, category: "emotion", action: "emotion_panic", triggers: ["panikattacke","panic","ich bekomme panik","ich krieg panik","ich hyperventiliere","mir wird schwindlig"], response: "Das klingt nach sehr starker Angst oder Panik 😟.||Du bist damit nicht allein. Wenn du magst, können wir jetzt sofort zusammen Schritt für Schritt runterregeln (Atmung, Boden spüren)." },
+    { priority: 40, category: "emotion", action: "emotion_angry", triggers: ["wut","wütend","aggressiv","sauer","genervt","gereizt","ich raste aus","ich bin so sauer"], response: "Wut kann ein Zeichen sein, dass etwas für dich nicht okay ist 🔥.||Was hat dich gerade am meisten getroffen oder überfordert?" },
+    { priority: 40, category: "emotion", action: "emotion_guilt", triggers: ["schuld","schuldgefühle","ich bin schuld","alles meine schuld","ich hab alles kaputt gemacht"], response: "Schuldgefühle können extrem schwer sein 🥺.||Magst du erzählen, was genau du dir vorwirfst? Wir können das gemeinsam sortieren." },
+    { priority: 40, category: "emotion", action: "emotion_shame", triggers: ["scham","ich schäme mich","peinlich","unangenehm","ich fühle mich peinlich","beschämt"], response: "Scham fühlt sich oft sehr isolierend an 😔.||Du musst dich damit nicht verstecken. Was ist passiert?" },
+    { priority: 55, category: "emotion", action: "emotion_selfworth", triggers: ["wertlos","ich bin nichts wert","ich tauge nichts","ich hasse mich","ich bin ein versager","versager"], response: "Das tut weh zu lesen 💔.||So zu denken heißt nicht, dass es wahr ist. Du verdienst Unterstützung – magst du sagen, was diese Gedanken gerade auslöst?" },
+    { priority: 45, category: "emotion", action: "emotion_rumination", triggers: ["grübeln","gedanken kreisen","zu viele gedanken","kann nicht aufhören zu denken","kopfkino","ich overthinke","overthinking"], response: "Grübeln kann richtig zermürbend sein 🧠💭.||Wollen wir einen Gedanken rausgreifen und ihn gemeinsam entwirren – oder brauchst du eher erstmal Beruhigung?" },
+    { priority: 35, category: "emotion", action: "emotion_appetite", triggers: ["kein appetit","esse kaum","ich esse nichts","ich kann nicht essen","zu viel essen","fressanfälle"], response: "Veränderungen beim Essen können ein Hinweis sein, dass gerade viel in dir arbeitet 🌧️.||Ist es eher „nichts geht runter“ oder eher „ich esse, um was zu betäuben“?" },
+    { priority: 35, category: "emotion", action: "emotion_concentration", triggers: ["konzentration","kann mich nicht konzentrieren","verpeilt","kopf wie watte","brain fog","ich bin nicht klar"], response: "Wenn der Kopf wie Watte ist, kann das mega anstrengend sein 😮‍💨.||Ist es gerade eher Müdigkeit/Überlastung – oder eher Sorgen/Grübeln?" },
+
+    { priority: 60, category: "info", action: "tool_mini_steps",
+      triggers: ["was kann ich jetzt tun","sofort hilfe","ich brauch sofort hilfe","akut","jetzt sofort","ich halte es nicht aus"],
+      response:
+        "Okay 🤍 Lass uns etwas sehr Kleines machen – nur für die nächsten 2 Minuten:\n\n" +
+        "1) Trinke ein paar Schlucke Wasser.\n" +
+        "2) Stell beide Füße auf den Boden und drück sie 10 Sekunden fest.\n" +
+        "3) Schau dich um: Nenne 5 Dinge, die du siehst.\n\n" +
+        "Sag mir danach: Ist die Anspannung eher 1) gleich, 2) etwas weniger oder 3) stärker?"
+    },
+
+    { priority: 15, category: "smalltalk", action: "thanks", triggers: ["danke","dankeschön","thx","merci","lieb von dir","danke dir"], response: "Sehr gern 🤍.||Ich bin hier. Möchtest du weiter erzählen oder brauchst du gerade etwas Konkretes?" },
+    { priority: 15, category: "smalltalk", action: "how_are_you", triggers: ["wie geht's","wie gehts","wie geht es dir","alles gut","was geht"], response: "Danke, dass du fragst 🤍.||Viel wichtiger: Wie geht’s *dir* gerade – eher schwer, mittel oder okay?" }
+  ];
+
+  // Quick Buttons
+  let quickButtons = [
+    { label: "Atemübung", message: "atemübungen" },
+    { label: "Hilfe", message: "hilfe" },
+    { label: "Einsam", message: "einsam" },
+    { label: "Gestresst", message: "gestresst" }
+  ];
+
+  let dynamicQuickButtons = [];
+  function setDynamicQuickButtons(list){
+    dynamicQuickButtons = Array.isArray(list) ? list : [];
+    renderQuickbar();
+  }
+
+  // Botname
+  let botName = "MentalBot";
+  document.getElementById("bot-header-name").childNodes[0].textContent = botName + " ";
+
+  // History
+  let history = [];
+  const HISTORY_LIMIT = 30;
+
+  // Bot State
+  let botState = { topic: "", intent: "", severity: 0, greeted: false };
+
+  // Follow-ups
+  const FOLLOW_UPS = {
+    emotion_sad: ["Magst du erzählen, was dich gerade traurig macht?", "Seit wann ist das Gefühl ungefähr da?"],
+    emotion_tired: ["Fühlt es sich eher körperlich oder mental an?", "Was hat dich zuletzt am meisten Kraft gekostet?"],
+    emotion_overwhelmed: ["Was fühlt sich gerade am dringendsten an?", "Was wäre heute eine kleine Entlastung?"],
+    emotion_stress: ["Was macht gerade am meisten Druck?", "Ist es eher Kopf (Gedanken) oder Körper (Anspannung)?"],
+    emotion_anxiety: ["Ist es eher Gedanken oder Körpergefühl?", "Geht es um eine konkrete Situation?"],
+    sleep: ["Ist es eher Einschlafen oder Durchschlafen?", "Kreisen Gedanken – oder ist der Körper unruhig?"],
+    help: ["Geht es eher um *jetzt sofort* oder um *langfristige Schritte*?"],
+    info_help: ["Möchtest du eher Soforthilfe oder langfristige Schritte?"],
+    tool_breathing: ["Wie ist es jetzt: etwas besser, gleich oder schlechter?"],
+    tool_mini_steps: ["Wie ist die Anspannung jetzt – gleich, weniger oder stärker?"]
+  };
+  const DEFAULT_FOLLOW_UPS = [
+    "Magst du mir ein bisschen mehr dazu erzählen?",
+    "Was ist gerade am schwersten daran?",
+    "Brauchst du eher Zuhören oder eher konkrete Schritte?"
+  ];
+
+  // ==============================
+  // DIALOG-REGELN
+  // ==============================
+  const DIALOG_RULES = [
+    // Atemübung Rückmeldung
+    {
+      context: "tool_breathing",
+      triggers: ["besser", "etwas besser", "leichter", "hilft", "gut", "2", "weniger"],
+      response:
+        "Okay 🤍 das ist ein gutes Zeichen. Wollen wir es noch ein bisschen stabilisieren?\n\n" +
+        "➡️ Mini-Übung (30 Sek): Drück beide Füße fest in den Boden und atme 3× langsam aus.\n\n" +
+        "Magst du sagen: ist die Anspannung jetzt *niedrig / mittel / hoch*?"
+    },
+    {
+      context: "tool_breathing",
+      triggers: ["gleich", "keine veränderung", "unverändert", "nichts", "1"],
+      response:
+        "Danke fürs Rückmelden 🤍. Wenn es gleich bleibt, ist das auch okay – manchmal braucht der Körper etwas länger.\n\n" +
+        "Wollen wir stattdessen 5-4-3-2-1 Grounding probieren (kurz im Hier & Jetzt ankommen)? (ja/nein)"
+    },
+    {
+      context: "tool_breathing",
+      triggers: ["schlechter", "mehr", "stärker", "unangenehm", "panik", "3"],
+      response:
+        "Danke, dass du das sagst 🤍. Dann stoppen wir die Übung kurz.\n\n" +
+        "Mach nur eins: Atme *normal* weiter und schau dich um.\n" +
+        "Nenne mir 2 Dinge, die du *siehst* (z.B. Tisch, Fenster)."
+    },
+    // NEU: Atemübung unsicher/neutral
+    {
+      context: "tool_breathing",
+      triggers: ["unsure", "neutral", "ka", "kp", "weiß nicht", "weiss nicht", "geht so", "naja", "so lala"],
+      response:
+        "Alles okay 🤍. Dann machen wir’s ganz einfach:\n\n" +
+        "Wenn du müsstest wählen – ist es eher *ein bisschen besser*, *gleich* oder *ein bisschen schlechter*?"
+    },
+
+    // Mini Steps Rückmeldung
+    {
+      context: "tool_mini_steps",
+      triggers: ["2", "weniger", "besser", "leichter", "etwas weniger"],
+      response:
+        "Okay 🤍 sehr gut. Dann machen wir den nächsten kleinen Schritt:\n\n" +
+        "1) Schultern hochziehen (2 Sek)\n" +
+        "2) fallen lassen + lang ausatmen\n" +
+        "3) 3× wiederholen\n\n" +
+        "Ist es danach wieder *ein Tick weniger*? (ja/nein)"
+    },
+    {
+      context: "tool_mini_steps",
+      triggers: ["1", "gleich", "unverändert", "keine veränderung"],
+      response:
+        "Alles klar 🤍. Dann machen wir es noch kleiner:\n\n" +
+        "Leg eine Hand auf den Bauch und atme 3× aus, als würdest du eine Kerze *sanft* ausblasen.\n\n" +
+        "Wie ist es jetzt: *gleich / weniger / stärker*?"
+    },
+    {
+      context: "tool_mini_steps",
+      triggers: ["3", "stärker", "schlechter", "mehr", "zu viel"],
+      response:
+        "Okay 🤍 dann gehen wir auf Sicherheit & Ruhe.\n\n" +
+        "Magst du mir sagen: ist das gerade eher ein *Körpergefühl* (Herz, Druck, Zittern) oder eher *Gedanken*?"
+    },
+    // NEU: Mini steps unsicher/neutral
+    {
+      context: "tool_mini_steps",
+      triggers: ["unsure", "neutral", "ka", "kp", "weiß nicht", "weiss nicht", "geht so", "naja", "so lala"],
+      response:
+        "Verstanden 🤍. Dann machen wir es leichter: würdest du sagen eher *gleich*, *weniger* oder *stärker*?"
+    },
+
+    // Depression: Stimmung/Antrieb/Schlaf/Gedanken
+    {
+      context: "info_depression",
+      triggers: ["stimmung", "traurig", "leer", "gefühle"],
+      response:
+        "Okay 🤍 dann schauen wir auf die Stimmung.\n\n" +
+        "Ist sie eher: 1) gedrückt/traurig  2) leer/nichts fühlen  3) wechselhaft?"
+    },
+    {
+      context: "info_depression",
+      triggers: ["antrieb", "motivation", "energie", "erschöpft", "müde"],
+      response:
+        "Verstanden 🤍 – Antrieb/Energie.\n\n" +
+        "Was trifft eher zu: 1) du *willst*, aber kannst nicht  2) du fühlst *gar keinen* Antrieb  3) alles wirkt sinnlos?"
+    },
+    {
+      context: "info_depression",
+      triggers: ["schlaf", "einschlafen", "durchschlafen", "schlaflos"],
+      response:
+        "Okay 🤍 Schlaf.\n\n" +
+        "Ist es eher: 1) Einschlafen  2) Durchschlafen  3) zu frühes Aufwachen?"
+    },
+    {
+      context: "info_depression",
+      triggers: ["gedanken", "grübeln", "kopfkino", "wertlos", "schuld"],
+      response:
+        "Okay 🤍 Gedanken/Grübeln.\n\n" +
+        "Sind es eher Sorgen (Zukunft), Selbstkritik (gegen dich) oder Erinnerungen (Vergangenheit)?"
+    }
+  ];
+  // ==============================
+  // FOLLOW-UP KEYWORDS (NEU)
+  // - reagieren auf kurze Rückantworten (körper/gedanken etc.)
+  // - nur wenn der Bot vorher eine passende Frage gestellt hat (Kontext)
+  // ==============================
+  const FOLLOWUP_KEYWORDS = [
+    // --- Tool Mini Steps: "Körper oder Gedanken?"
+    {
+      contexts: ["tool_mini_steps", "tool_breathing", "emotion_anxiety", "emotion_panic"],
+      triggers: ["körper", "koerper", "körpergefühl", "koerpergefuehl", "herz", "druck", "zittern", "atmung", "schwindel"],
+      response:
+        "Okay 🤍 dann ist es eher körperlich.\n\n" +
+        "Mini-Reset (45 Sek):\n" +
+        "1) Schultern hochziehen (2 Sek)\n" +
+        "2) Fallen lassen + lang ausatmen\n" +
+        "3) 4× wiederholen\n\n" +
+        "Ist es danach *ein Tick* weniger? (ja/nein)"
+    },
+    {
+      contexts: ["tool_mini_steps", "tool_breathing", "emotion_anxiety", "emotion_panic"],
+      triggers: ["gedanken", "kopf", "grübeln", "gruebeln", "kopfkino", "sorgen", "overthinking"],
+      response:
+        "Okay 🤍 dann sind es eher Gedanken.\n\n" +
+        "Hilft oft: Wir nehmen *einen* Gedanken.\n" +
+        "➡️ Was ist gerade der lauteste Satz im Kopf? (z.B. „ich schaff das nicht“)"
+    },
+
+    // --- Schlaf: Einschlafen / Durchschlafen / Frühes Aufwachen
+    {
+      contexts: ["sleep"],
+      triggers: ["einschlafen", "einpennen", "kann nicht einschlafen"],
+      response:
+        "Okay 🤍 Einschlafen.\n\n" +
+        "Was ist abends stärker: 1) Grübeln 2) Körper unruhig 3) Handy/Stress? (1/2/3)"
+    },
+    {
+      contexts: ["sleep"],
+      triggers: ["durchschlafen", "wache auf", "wach", "mehrmals wach", "jede nacht wach"],
+      response:
+        "Okay 🤍 Durchschlafen.\n\n" +
+        "Wachst du eher 1) wegen Gedanken 2) wegen Körper (Herz/Unruhe) 3) wegen Geräuschen/Umgebung auf? (1/2/3)"
+    },
+    {
+      contexts: ["sleep"],
+      triggers: ["früh wach", "zu früh wach", "frueh wach", "frühes aufwachen", "fruehes aufwachen"],
+      response:
+        "Okay 🤍 frühes Aufwachen.\n\n" +
+        "Kommt dann sofort Grübeln – oder eher Leere/Anspannung? (grübeln/leere/anspannung)"
+    },
+
+    // --- Depression: Sorgen/Zukunft, Selbstkritik, Vergangenheit
+    {
+      contexts: ["info_depression"],
+      triggers: ["zukunft", "sorgen", "was wird", "angst vor"],
+      response:
+        "Okay 🤍 eher Zukunft/Sorgen.\n\n" +
+        "Was wäre *das Schlimmste*, das dein Kopf gerade erwartet? (1 Satz reicht)"
+    },
+    {
+      contexts: ["info_depression"],
+      triggers: ["selbstkritik", "gegen mich", "ich bin schuld", "wertlos", "versager", "ich tauge nichts"],
+      response:
+        "Okay 🤍 eher harte Selbstkritik.\n\n" +
+        "Wenn du diese Stimme benennen müsstest: ist sie eher *streng*, *angreifend* oder *enttäuscht*?"
+    },
+    {
+      contexts: ["info_depression"],
+      triggers: ["vergangenheit", "erinnerung", "früher", "frueher", "damals"],
+      response:
+        "Okay 🤍 eher Vergangenheit/Erinnerungen.\n\n" +
+        "Kommt da eher ein *bestimmtes Ereignis* hoch oder ein allgemeines Gefühl? (ereignis/gefühl)"
+    }
+  ];
+
+  function tryFollowUpKeywords(userText){
+    const ctx = convo.lastBotAskedContext || "";
+    if (!ctx) return null;
+
+    const lower = normalize(userText);
+
+    // optional: schützt vor zu langen Texten (Follow-up ist meist kurz)
+    // wenn du NICHT willst, kommentier die nächste Zeile aus:
+    if (countWords(lower) > 10) return null;
+
+    for (const rule of FOLLOWUP_KEYWORDS){
+      const ctxOk = Array.isArray(rule.contexts) ? rule.contexts.includes(ctx) : (rule.contexts === ctx);
+      if (!ctxOk) continue;
+
+      if (textMatchesAnyTrigger(lower, rule.triggers)){
+        return rule.response;
+      }
+    }
+    return null;
+  }
+
+  // Conversation Memory + SPAM-SCHUTZ
+  const convo = {
+    lastAction: null,
+    lastCategory: null,
+    lastWasCrisis: false,
+    lastMatchedAt: 0,
+    lastBotQuestion: "",
+    lastBotAskedAt: 0,
+    lastBotAskedYesNo: false,
+    lastBotAskedContext: "",
+    lastBotText: "",
+    lastFollowUpAt: 0,
+    lastBotWasFollowUp: false
+  };
+
+  // ==============================
+  // UI Helpers
+  // ==============================
+  const chatBox = document.getElementById("chat-box");
+
+  function initialsFromName(name){
+    const n = (name || "").trim();
+    if (!n) return "B";
+    const parts = n.split(/\s+/).filter(Boolean);
+    const a = (parts[0] || "B")[0] || "B";
+    const b = (parts[1] || "")[0] || "";
+    return (a + b).toUpperCase();
+  }
+
+  function makeAvatarEl(sender){
+    const wrap = document.createElement("div");
+    wrap.className = "avatar";
+
+    const imgSrc = (sender === "bot") ? getBotAvatar() : getUserAvatar();
+    if (imgSrc){
+      const img = document.createElement("img");
+      img.src = imgSrc;
+      img.alt = sender === "bot" ? "Bot Avatar" : "User Avatar";
+      wrap.appendChild(img);
+      return wrap;
+    }
+
+    const fb = document.createElement("div");
+    fb.className = "avatar-fallback";
+    fb.textContent = (sender === "bot") ? initialsFromName(botName) : "DU";
+    wrap.appendChild(fb);
+    return wrap;
+  }
+
+  function addMessage(text, sender){
+    const row = document.createElement("div");
+    row.className = "msg-row " + sender;
+
+    const avatar = makeAvatarEl(sender);
+    const msg = document.createElement("div");
+    msg.classList.add("message", sender);
+    msg.textContent = text;
+
+    if (sender === "bot"){
+      row.appendChild(avatar);
+      row.appendChild(msg);
+    } else {
+      row.appendChild(msg);
+      row.appendChild(avatar);
+    }
+
+    chatBox.appendChild(row);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function typeBotMessage(text){
+    const row = document.createElement("div");
+    row.className = "msg-row bot";
+
+    const avatar = makeAvatarEl("bot");
+    const msg = document.createElement("div");
+    msg.classList.add("message", "bot");
+
+    row.appendChild(avatar);
+    row.appendChild(msg);
+    chatBox.appendChild(row);
+
+    let i = 0;
+    function type(){
+      if (i < text.length){
+        msg.textContent += text.charAt(i);
+        i++;
+        chatBox.scrollTop = chatBox.scrollHeight;
+        setTimeout(type, 12);
+      }
+    }
+    type();
+  }
+
+  function showTypingIndicator(){
+    const row = document.createElement("div");
+    row.className = "msg-row bot";
+    row.id = "typing-row";
+
+    const avatar = makeAvatarEl("bot");
+    const indicator = document.createElement("div");
+    indicator.classList.add("typing-indicator");
+
+    for (let d = 0; d < 3; d++){
+      const dot = document.createElement("span");
+      dot.classList.add("dot");
+      indicator.appendChild(dot);
+    }
+
+    row.appendChild(avatar);
+    row.appendChild(indicator);
+    chatBox.appendChild(row);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function hideTypingIndicator(){
+    const row = document.getElementById("typing-row");
+    if (row) row.remove();
+  }
+
+  function normalize(s){
+    return (s || "").toLowerCase().trim().replace(/ß/g, "ss");
+  }
+
+  function pickMultiResponse(resp){
+    const parts = String(resp).split("||").map(x => x.trim()).filter(Boolean);
+    if (parts.length <= 1) return String(resp);
+    return parts[Math.floor(Math.random() * parts.length)];
+  }
+
+  // ==============================
+  // PATCH: Rückantworten normalisieren
+  // ==============================
+  function normalizeFeedback(text){
+    const s = normalize(text);
+
+    // Kurzformen / Unsicherheit
+    if (["ka","k.a.","kp","k.p.","idk","keine ahnung","weiss nicht","weiß nicht"].includes(s)) return "unsure";
+
+    // neutral / mittel
+    if (s.includes("geht so") || s.includes("naja") || s.includes("so lala") || s.includes("mittel")) return "neutral";
+
+    // besser / weniger
+    if (s.includes("besser") || s.includes("leichter") || s.includes("weniger") || s.includes("hilft") || s === "ok" || s === "okay") return "better";
+
+    // schlechter / stärker
+    if (s.includes("schlechter") || s.includes("starker") || s.includes("stärker") || s.includes("mehr") || s.includes("zu viel")) return "worse";
+
+    // Zahlen (1/2/3)
+    if (/\b1\b/.test(s)) return "1";
+    if (/\b2\b/.test(s)) return "2";
+    if (/\b3\b/.test(s)) return "3";
+
+    return "";
+  }
+
+  // ==============================
+  // Matching helpers
+  // ==============================
+  function escapeRegex(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+  function matchesTrigger(textLower, trigger){
+    const t = normalize(trigger);
+    if (!t) return false;
+    if (t.length <= 3){
+      const re = new RegExp("\\b" + escapeRegex(t) + "\\b", "i");
+      return re.test(textLower);
+    }
+    return textLower.includes(t);
+  }
+
+  function findBestMatchInItem(textLower, item){
+    const triggers = Array.isArray(item.triggers) ? item.triggers : (typeof item.word === "string" ? [item.word] : []);
+    let best = { matched: false, matchedLen: 0 };
+    for (const trig of triggers){
+      const cleaned = normalize(String(trig)).replaceAll("⚠️","").trim();
+      if (!cleaned) continue;
+      if (matchesTrigger(textLower, cleaned)){
+        const len = cleaned.length;
+        if (!best.matched || len > best.matchedLen) best = { matched: true, matchedLen: len };
+      }
+    }
+    return best;
+  }
+
+  // ==============================
+  // DIALOG helpers
+  // ==============================
+  function textMatchesAnyTrigger(textLower, triggers){
+    return triggers.some(t => matchesTrigger(textLower, t));
+  }
+
+  function tryDialogRules(userText){
+    const ctx = convo.lastBotAskedContext || "";
+    if (!ctx) return null;
+
+    const lower = normalize(userText);
+    const fb = normalizeFeedback(userText);
+    const candidates = DIALOG_RULES.filter(r => r.context === ctx);
+
+    for (const rule of candidates){
+      // normaler Trigger-Match
+      if (textMatchesAnyTrigger(lower, rule.triggers)) return rule.response;
+
+      // Bonus: normalisierte Feedback-Tags (unsure/neutral/better/worse/1/2/3)
+      if (fb && rule.triggers.includes(fb)) return rule.response;
+    }
+    return null;
+  }
+
+  // ==============================
+  // Follow-up helpers
+  // ==============================
+  function randomFrom(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function getFollowUpQuestion(action){
+    const pool = FOLLOW_UPS[action] || DEFAULT_FOLLOW_UPS;
+    let q = randomFrom(pool);
+    if (pool.length > 1 && q === convo.lastBotQuestion) q = randomFrom(pool);
+    convo.lastBotQuestion = q;
+    return q;
+  }
+
+  // ==============================
+  // Yes/No (universell)
+  // ==============================
+  function isYes(input){
+    const t = normalize(input);
+    return ["ja","jap","jup","jo","yes","y","klar","ok","okay","gerne","bitte"].includes(t);
+  }
+  function isNo(input){
+    const t = normalize(input);
+    return ["nein","nee","ne","no","n","lieber nicht","nicht"].includes(t);
+  }
+  function isYesNo(input){ return isYes(input) || isNo(input); }
+
+  // ==============================
+  // PATCH: Kontext-Auto-Erkennung aus Bot-Text
+  // ==============================
+  function detectContextFromBotText(botText){
+    const t = normalize(botText);
+
+    // Atemübung-Rückmeldung
+    if (t.includes("atemübung") || t.includes("atme") || t.includes("sekunden") ||
+        (t.includes("besser") && t.includes("gleich") && t.includes("schlechter"))){
+      return "tool_breathing";
+    }
+
+    // Mini-Steps-Rückmeldung
+    if (t.includes("2 minuten") || t.includes("fusse") || t.includes("füße") ||
+        (t.includes("anspannung") && (t.includes("gleich") || t.includes("weniger") || t.includes("stärker"))) ||
+        (t.includes("1)") && t.includes("2)") && t.includes("3)"))){
+      return "tool_mini_steps";
+    }
+
+    // Depression-Info: Stimmung/Antrieb/Schlaf/Gedanken
+    if (t.includes("stimmung") && t.includes("antrieb") && t.includes("schlaf") && t.includes("gedanken")){
+      return "info_depression";
+    }
+
+    return "";
+  }
+
+  function markBotQuestion(text, contextAction){
+    const t = String(text || "").trim();
+    const lower = t.toLowerCase();
+
+    const looksYesNo =
+      /\?$/.test(t) &&
+      (lower.includes("mochtest du") ||
+       lower.includes("möchtest du") ||
+       lower.includes("willst du") ||
+       lower.includes("soll ich") ||
+       lower.includes("wollen wir") ||
+       lower.includes("ist es") ||
+       lower.includes("magst du"));
+
+    convo.lastBotAskedAt = Date.now();
+    convo.lastBotAskedYesNo = looksYesNo;
+
+    // WICHTIG: Kontext setzen (Priorität: explizit > inferiert > lastAction)
+    const inferred = detectContextFromBotText(t);
+    convo.lastBotAskedContext = contextAction || inferred || convo.lastAction || "";
+  }
+
+  // ==============================
+  // Krise
+  // ==============================
+  const CRISIS_PHRASES = [
+    "nicht mehr leben","will nicht mehr leben","ich will sterben","will sterben","möchte sterben",
+    "mich umbringen","suizid","selbstmord","mich töten","ich bringe mich um"
+  ];
+  const CRISIS_WARN_WORDS = ["sterben","tot","umbringen","töten","selbstverletzung","verletzen"];
+
+  function isCrisis(textLower){
+    for (const p of CRISIS_PHRASES) if (textLower.includes(normalize(p))) return true;
+    const hasWarn = CRISIS_WARN_WORDS.some(w => matchesTrigger(textLower, w));
+    if (!hasWarn) return false;
+    const contextSignals = ["will","nicht mehr","heute","jetzt","plan","gleich","sofort"];
+    return contextSignals.some(s => textLower.includes(s));
+  }
+
+  function maybeAddDisclaimerFor(category){
+    if (category === "info"){
+      return "\n\nHinweis: Ich kann informieren und unterstützen, aber keine Diagnose stellen. Wenn dich das stark belastet, kann professionelle Hilfe sehr sinnvoll sein 🤝.";
+    }
+    if (category === "crisis"){
+      return "\n\nWenn du akut in Gefahr bist: bitte 112. Du musst da nicht allein durch 🆘.";
+    }
+    return "";
+  }
+
+  // ==============================
+  // FOLLOW-UP SPAM-SCHUTZ
+  // ==============================
+  function countWords(text){
+    return String(text || "").trim().split(/\s+/).filter(Boolean).length;
+  }
+
+  function shouldAutoAskFollowUp(matchedItem, userMessage){
+    if (!matchedItem) return false;
+    if (matchedItem.category === "crisis") return false;
+    if (matchedItem.action === "bye") return false;
+
+    if (countWords(userMessage) < 4) return false;
+
+    const COOLDOWN_MS = 40 * 1000;
+    if (convo.lastFollowUpAt && (Date.now() - convo.lastFollowUpAt) < COOLDOWN_MS) return false;
+
+    if (convo.lastBotWasFollowUp) return false;
+
+    if (matchedItem.category === "emotion") return true;
+    if (matchedItem.category === "info") return true;
+
+    return false;
+  }
+  // ==============================
+  // LOOP / ENDLOSSCHLEIFEN SCHUTZ (NEU)
+  // ==============================
+  const LOOP_GUARD = {
+    repeatBotTextCount: 0,
+    lastBotTextNorm: "",
+    shortUserStreak: 0,
+    yesNoStreak: 0,
+    fallbackUsedAt: 0
+  };
+
+  function normForCompare(s){
+    return normalize(String(s || ""))
+      .replace(/[^\p{L}\p{N}\s!?]/gu, "") // Sonderzeichen raus (Emoji egal)
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isMostlySame(a, b){
+    // sehr einfache Ähnlichkeit: gleicher normalisierter Text
+    return normForCompare(a) && normForCompare(a) === normForCompare(b);
+  }
+
+  function updateUserStreaks(userText){
+    const t = normalize(userText);
+
+    // sehr kurze Antworten zählen (z.B. "ja", "ok", "weiß nicht")
+    if (countWords(userText) <= 2) LOOP_GUARD.shortUserStreak++;
+    else LOOP_GUARD.shortUserStreak = 0;
+
+    // ja/nein streak
+    if (isYesNo(userText)) LOOP_GUARD.yesNoStreak++;
+    else LOOP_GUARD.yesNoStreak = 0;
+  }
+
+  function updateBotRepeatCounter(botText){
+    const n = normForCompare(botText);
+    if (n && n === LOOP_GUARD.lastBotTextNorm){
+      LOOP_GUARD.repeatBotTextCount++;
+    } else {
+      LOOP_GUARD.repeatBotTextCount = 0;
+    }
+    LOOP_GUARD.lastBotTextNorm = n;
+  }
+
+  function shouldTriggerLoopFallback(){
+    const now = Date.now();
+
+    // Notbremse nicht zu oft auslösen
+    if (LOOP_GUARD.fallbackUsedAt && (now - LOOP_GUARD.fallbackUsedAt) < 30_000) return false;
+
+    // Fälle, die oft zu Schleifen führen:
+    // 1) Bot wiederholt sich
+    if (LOOP_GUARD.repeatBotTextCount >= 1) return true;
+
+    // 2) User antwortet 3× super kurz hintereinander
+    if (LOOP_GUARD.shortUserStreak >= 3) return true;
+
+    // 3) User schreibt 3× ja/nein hintereinander (Pingpong)
+    if (LOOP_GUARD.yesNoStreak >= 3) return true;
+
+    return false;
+  }
+
+  function loopFallbackMessage(){
+    LOOP_GUARD.fallbackUsedAt = Date.now();
+    // Kontext beibehalten, aber wieder "entknoten"
+    const ctx = convo.lastBotAskedContext || convo.lastAction || "";
+
+    if (ctx && (String(ctx).startsWith("emotion_") || ctx === "sleep")){
+      return "Ich glaube wir drehen uns gerade etwas im Kreis 🤍.\n" +
+             "Lass es uns einfacher machen: Was passt *am ehesten*?\n" +
+             "1) Körper (Unruhe/Herz/Druck)\n" +
+             "2) Gedanken (Grübeln/Sorgen)\n" +
+             "3) Gefühl (Traurigkeit/Leere/Wut)\n\n" +
+             "Antworte einfach mit 1, 2 oder 3.";
+    }
+
+    if (ctx && String(ctx).startsWith("info_")){
+      return "Ich will sicher sein, dass ich dir richtig helfe 🤍.\n" +
+             "Geht es dir gerade eher um:\n" +
+             "1) kurze Erklärung\n" +
+             "2) konkrete nächste Schritte\n" +
+             "3) Soforthilfe (jetzt gleich)\n\n" +
+             "Schreib 1, 2 oder 3.";
+    }
+
+    return "Ich glaube wir drehen uns gerade etwas im Kreis 🤍.\n" +
+           "Hilf mir kurz: Willst du eher\n" +
+           "1) reden/sortieren oder\n" +
+           "2) eine konkrete Übung/Schritte?\n\n" +
+           "Schreib 1 oder 2.";
+  }
+
+  // ==============================
+  // Bot Logic
+  // ==============================
+  function getBotResponseDetailed(input){
+    const lower = normalize(input);
+
+    // 0) ZUERST: Dialog-Regeln für Rückmeldungen auf Bot-Fragen
+    const dialogAnswer = tryDialogRules(input);
+    if (dialogAnswer){
+      // Kontext NICHT komplett löschen – damit Folgeantworten auch noch im selben Kontext gehen können
+      // (aber wir setzen lastBotWasFollowUp sauber)
+      return { text: dialogAnswer, matchedItem: null };
+    }
+// 0.5) FOLLOW-UP KEYWORDS (Rückantworten wie „körper“, „gedanken“, „einschlafen“)
+const followAnswer = tryFollowUpKeywords(input);
+if (followAnswer){
+  return { text: followAnswer, matchedItem: null };
+}
+
+    // UNIVERSAL JA/NEIN
+    if (isYesNo(input) && !convo.lastWasCrisis){
+      const yes = isYes(input);
+      const ctx = convo.lastBotAskedContext || convo.lastAction || "";
+      const lastBot = normalize(convo.lastBotText || "");
+
+      const lastBotSoundsLikeOffer =
+        lastBot.includes("möchtest du") ||
+        lastBot.includes("willst du") ||
+        lastBot.includes("soll ich") ||
+        lastBot.includes("wollen wir") ||
+        lastBot.includes("magst du") ||
+        lastBot.includes("noch einen") ||
+        lastBot.includes("noch eine") ||
+        lastBot.includes("noch mehr") ||
+        lastBot.includes("weiter");
+
+      if (ctx === "tool_breathing"){
+        if (yes) return { text: "Okay 🤍 Dann machen wir direkt weiter: 5–4–3–2–1 Grounding.\n\n5 Dinge sehen • 4 Dinge fühlen • 3 Dinge hören • 2 Dinge riechen • 1 Sache schmecken.\n\nWie ist es jetzt: besser, gleich oder schlechter?", matchedItem: null };
+        return { text: "Okay 🤍. Dann lassen wir die Übung weg. Magst du mir sagen, was die Angst gerade auslöst?", matchedItem: null };
+      }
+
+      if (ctx === "tool_mini_steps"){
+        if (yes) return { text: "Okay 🤍 Nächster Mini-Schritt (1 Minute):\n\n1) Schultern hochziehen (2 Sek.)\n2) Fallen lassen + langsam ausatmen\n3) 3× wiederholen\n\nIst es danach einen Tick leichter?", matchedItem: null };
+        return { text: "Okay 🤍. Dann lieber sanft: Wollen wir kurz schauen, ob es eher Gedanken sind oder ein Körpergefühl?", matchedItem: null };
+      }
+
+      if (ctx === "help"){
+        if (yes) return { text: "Okay 🤍. Geht es dir eher um *jetzt sofort* Entlastung oder um *langfristige Schritte* (Therapie/Arzt/Beratung)?", matchedItem: null };
+        return { text: "Alles klar 🤍. Dann bleiben wir erstmal bei dir. Was ist gerade das Schwerste?", matchedItem: null };
+      }
+
+      if (String(ctx).startsWith("info_")){
+        if (yes) return { text: "Alles klar 🤍. Soll ich dir eher *konkrete nächste Schritte* geben oder erstmal *mehr Erklärung*, damit es verständlicher wird?", matchedItem: null };
+        return { text: "Okay 🤍. Dann sag mir kurz: Was genau daran beschäftigt dich gerade am meisten?", matchedItem: null };
+      }
+
+      if (String(ctx).startsWith("emotion_") || ctx === "sleep"){
+        if (yes) return { text: "Okay 🤍. Magst du 1–2 Sätze sagen, was das Gefühl ausgelöst hat?", matchedItem: null };
+        return { text: "Okay 🤍. Dann kein Druck. Möchtest du lieber eine kurze Beruhigung oder einfach nur, dass ich kurz da bin?", matchedItem: null };
+      }
+
+      if (lastBotSoundsLikeOffer){
+        if (yes) return { text: "Okay 🤍. Sag mir kurz: Geht es dir gerade eher um Gefühle, Gedanken oder eine Situation, die passiert ist?", matchedItem: null };
+        return { text: "Okay 🤍. Was brauchst du stattdessen: eher Zuhören oder eher konkrete Schritte?", matchedItem: null };
+      }
+
+      if (yes) return { text: "Okay 🤍. Worauf bezieht sich dein „ja“ genau — auf das Thema davor oder auf die Frage/Übung? (1–2 Worte reichen)", matchedItem: null };
+      return { text: "Okay 🤍. Worauf bezieht sich dein „nein“ genau — was passt gerade nicht?", matchedItem: null };
+    }
+
+    // Krise zuerst
+    if (isCrisis(lower)){
+      setDynamicQuickButtons([
+        { label: "🆘 TelefonSeelsorge", message: "TelefonSeelsorge" },
+        { label: "🚨 Notruf 112", message: "Notruf 112" },
+        { label: "🤝 Vertrauensperson", message: "Wie kann ich eine Vertrauensperson einweihen?" }
+      ]);
+
+      const crisisItems = keywords.filter(k => k.category === "crisis");
+      let best = null, bestLen = 0;
+      for (const it of crisisItems){
+        const m = findBestMatchInItem(lower, it);
+        if (m.matched && m.matchedLen > bestLen){ best = it; bestLen = m.matchedLen; }
+      }
+
+      convo.lastWasCrisis = true;
+      convo.lastAction = "crisis";
+      convo.lastCategory = "crisis";
+
+      const base = best ? String(best.response) : "Es tut mir leid, dass es dir gerade so schlecht geht 💔.\n\nBitte bleib nicht allein damit und hol dir Unterstützung.";
+      return { text: base + maybeAddDisclaimerFor("crisis"), matchedItem: best || { category:"crisis", action:"crisis" } };
+    }
+
+    // Best match
+    let bestItem = null;
+    let bestPriority = -Infinity;
+    let bestTriggerLen = 0;
+
+    for (const item of keywords){
+      const prio = (typeof item.priority === "number") ? item.priority : 0;
+      const m = findBestMatchInItem(lower, item);
+      if (!m.matched) continue;
+
+      if (prio > bestPriority || (prio === bestPriority && m.matchedLen > bestTriggerLen)){
+        bestItem = item;
+        bestPriority = prio;
+        bestTriggerLen = m.matchedLen;
+      }
+    }
+
+    if (bestItem){
+      convo.lastWasCrisis = (bestItem.category === "crisis");
+      convo.lastCategory = bestItem.category || "";
+      convo.lastAction = bestItem.action || "";
+      convo.lastMatchedAt = Date.now();
+
+      if (bestItem.action === "tool_breathing"){
+        setDynamicQuickButtons([
+          { label: "🔁 Nochmal", message: "atemübungen" },
+          { label: "🤝 Hilfe", message: "hilfe" }
+        ]);
+      } else if (bestItem.category === "info"){
+        setDynamicQuickButtons([
+          { label: "🌬️ Atemübung", message: "atemübungen" },
+          { label: "📌 Symptome", message: "Symptome Depression" },
+          { label: "🧭 Hilfe finden", message: "Therapie finden" },
+          { label: "🌱 Was hilft?", message: "Was hilft bei Depression" }
+        ]);
+      } else if (bestItem.category === "emotion"){
+        setDynamicQuickButtons([
+          { label: "🌬️ Atemübung", message: "atemübungen" },
+          { label: "🤝 Hilfe", message: "hilfe" }
+        ]);
+      } else {
+        setDynamicQuickButtons([]);
+      }
+
+      const text = bestItem.noRandom ? String(bestItem.response) : pickMultiResponse(bestItem.response);
+      return { text: text + (bestItem.category ? maybeAddDisclaimerFor(bestItem.category) : ""), matchedItem: bestItem };
+    }
+
+    return { text: "Das habe ich nicht verstanden. Kannst du es anders formulieren? 🤍", matchedItem: null };
+  }
+
+  // ==============================
+  // Quick buttons
+  // ==============================
+  function renderQuickbar(){
+    const bar = document.getElementById("quickbar");
+    bar.innerHTML = "";
+    const combined = [...dynamicQuickButtons, ...quickButtons];
+    const seen = new Set();
+
+    combined.forEach((qb) => {
+      if (!qb || !qb.label || !qb.message) return;
+      const key = qb.label.trim().toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "quickbtn";
+      b.textContent = qb.label;
+      b.addEventListener("click", () => sendMessage(qb.message));
+      bar.appendChild(b);
+    });
+  }
+
+  // ==============================
+  // Send
+  // ==============================
+  function sendMessage(messageOverride){
+    const inputField = document.getElementById("user-input");
+    const message = (messageOverride ?? inputField.value).trim();
+    if (!message) return;
+
+    addMessage(message, "user");
+    history.push({ role: "user", text: message, ts: Date.now() });
+    history = history.slice(-HISTORY_LIMIT);
+updateUserStreaks(message);
+
+    // Sobald User schreibt, ist das letzte Bot-Follow-up "abgearbeitet"
+    convo.lastBotWasFollowUp = false;
+
+    inputField.value = "";
+
+    showTypingIndicator();
+    setTimeout(() => {
+      hideTypingIndicator();
+
+      const result = getBotResponseDetailed(message);
+
+      history.push({ role: "bot", text: result.text, ts: Date.now() });
+      history = history.slice(-HISTORY_LIMIT);
+      typeBotMessage(result.text);
+updateBotRepeatCounter(result.text);
+
+// Notbremse: Schleifen-Fallback
+if (shouldTriggerLoopFallback()){
+  const fb = loopFallbackMessage();
+  history.push({ role: "bot", text: fb, ts: Date.now() });
+  history = history.slice(-HISTORY_LIMIT);
+  typeBotMessage(fb);
+
+  convo.lastBotText = fb;
+  markBotQuestion(fb, convo.lastAction || "");
+}
+
+      // merken
+      convo.lastBotText = result.text;
+
+      // WICHTIG: Kontext setzen
+      const ctxAction = result.matchedItem ? result.matchedItem.action : (detectContextFromBotText(result.text) || convo.lastAction);
+      markBotQuestion(result.text, ctxAction);
+
+      // Follow-up Spam-Schutz
+      const matchedItem = result.matchedItem;
+      if (shouldAutoAskFollowUp(matchedItem, message)){
+        const question = getFollowUpQuestion(matchedItem.action || "");
+        const delay = Math.min(2600, Math.max(900, result.text.length * 10));
+
+        setTimeout(() => {
+          history.push({ role: "bot", text: question, ts: Date.now() });
+          history = history.slice(-HISTORY_LIMIT);
+          typeBotMessage(question);
+
+          convo.lastBotText = question;
+
+          // Kontext setzen (auch hier mit Auto-Detection)
+          const followCtx = detectContextFromBotText(question) || (matchedItem ? matchedItem.action : convo.lastAction);
+          markBotQuestion(question, followCtx);
+
+          convo.lastFollowUpAt = Date.now();
+          convo.lastBotWasFollowUp = true;
+        }, delay);
+      } else {
+        convo.lastBotWasFollowUp = false;
+      }
+
+    }, 450);
+  }
+
+  document.getElementById("send-btn").addEventListener("click", () => sendMessage());
+  document.getElementById("user-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter"){
+      e.preventDefault();
+      sendMessage();
+      return false;
+    }
+  });
+
+  // ==============================
+  // Drawer / Settings
+  // ==============================
+  const drawer = document.getElementById("settings-drawer");
+  const backdrop = document.getElementById("drawer-backdrop");
+
+  function openDrawer(){
+    drawer.classList.add("open");
+    backdrop.classList.add("open");
+    updateKeywordList();
+    updateQuickList();
+    updateThemeUI(currentTheme);
+    updateAvatarPreviews();
+    setTimeout(() => document.getElementById("botname-input").focus(), 80);
+  }
+  function closeDrawer(){
+    drawer.classList.remove("open");
+    backdrop.classList.remove("open");
+  }
+
+  document.getElementById("open-settings").addEventListener("click", openDrawer);
+  document.getElementById("close-settings").addEventListener("click", closeDrawer);
+  backdrop.addEventListener("click", closeDrawer);
+
+  document.getElementById("theme-system").addEventListener("click", () => applyTheme("system"));
+  document.getElementById("theme-light").addEventListener("click", () => applyTheme("light"));
+  document.getElementById("theme-dark").addEventListener("click", () => applyTheme("dark"));
+  document.getElementById("cycle-theme").addEventListener("click", cycleTheme);
+
+  document.getElementById("save-botname").addEventListener("click", () => {
+    const input = document.getElementById("botname-input").value.trim();
+    if (!input) { alert("Bitte neuen Bot-Namen eingeben."); return; }
+    botName = input;
+    document.getElementById("bot-header-name").childNodes[0].textContent = botName + " ";
+    document.getElementById("botname-input").value = "";
+    updateAvatarPreviews();
+  });
+
+  async function fileToDataUrl(file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function updateAvatarPreviews(){
+    const botPrev = document.getElementById("bot-avatar-preview");
+    const userPrev = document.getElementById("user-avatar-preview");
+
+    botPrev.innerHTML = "";
+    userPrev.innerHTML = "";
+
+    if (getBotAvatar()){
+      const img = document.createElement("img");
+      img.src = getBotAvatar();
+      img.alt = "Bot Avatar Vorschau";
+      botPrev.appendChild(img);
+    } else {
+      const fb = document.createElement("div");
+      fb.className = "avatar-fallback";
+      fb.textContent = initialsFromName(botName);
+      botPrev.appendChild(fb);
+    }
+
+    if (getUserAvatar()){
+      const img = document.createElement("img");
+      img.src = getUserAvatar();
+      img.alt = "User Avatar Vorschau";
+      userPrev.appendChild(img);
+    } else {
+      const fb = document.createElement("div");
+      fb.className = "avatar-fallback";
+      fb.textContent = "DU";
+      userPrev.appendChild(fb);
+    }
+  }
+
+  document.getElementById("bot-avatar-file").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try{
+      const dataUrl = await fileToDataUrl(file);
+      setBotAvatar(dataUrl);
+      updateAvatarPreviews();
+      e.target.value = "";
+    } catch(err){
+      alert("Konnte Bild nicht laden.");
+    }
+  });
+
+  document.getElementById("user-avatar-file").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try{
+      const dataUrl = await fileToDataUrl(file);
+      setUserAvatar(dataUrl);
+      updateAvatarPreviews();
+      e.target.value = "";
+    } catch(err){
+      alert("Konnte Bild nicht laden.");
+    }
+  });
+
+  document.getElementById("remove-bot-avatar").addEventListener("click", () => {
+    setBotAvatar("");
+    updateAvatarPreviews();
+  });
+
+  document.getElementById("remove-user-avatar").addEventListener("click", () => {
+    setUserAvatar("");
+    updateAvatarPreviews();
+  });
+
+  function escapeHtml(str){
+    return String(str)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function updateKeywordList(){
+    const list = document.getElementById("keyword-list");
+    list.innerHTML = "<h4>Schlagworte</h4>";
+    keywords.forEach((item, index) => {
+      const div = document.createElement("div");
+      div.classList.add("item");
+      const shown = Array.isArray(item.triggers) ? item.triggers.join(", ") : (item.word || "");
+      div.innerHTML =
+        `<span><strong>${escapeHtml(shown)}</strong>: ${escapeHtml(item.response)}</span>
+         <button class="delete-btn" type="button">❌</button>`;
+      div.querySelector("button").addEventListener("click", () => {
+        keywords.splice(index, 1);
+        updateKeywordList();
+      });
+      list.appendChild(div);
+    });
+  }
+
+  document.getElementById("add-keyword").addEventListener("click", () => {
+    const raw = (document.getElementById("keyword").value || "").trim();
+    const response = (document.getElementById("response").value || "").trim();
+
+    const triggers = raw
+      .split(",")
+      .map(x => normalize(x).replaceAll("⚠️","").trim())
+      .filter(Boolean);
+
+    if (triggers.length === 0 || !response){
+      alert("Bitte mindestens ein Trigger-Wort (mit Komma trennen) UND eine Antwort eingeben.");
+      return;
+    }
+
+    const existing = new Set(
+      keywords.flatMap(k => Array.isArray(k.triggers) ? k.triggers : (k.word ? [k.word] : []))
+        .map(x => normalize(String(x)).replaceAll("⚠️","").trim())
+        .filter(Boolean)
+    );
+
+    if (triggers.some(t => existing.has(t))){
+      alert("Mindestens ein Trigger-Wort existiert bereits!");
+      return;
+    }
+
+    keywords.push({ priority: 35, category: "emotion", action: "custom", triggers, response });
+    updateKeywordList();
+    document.getElementById("keyword").value = "";
+    document.getElementById("response").value = "";
+  });
+
+  function updateQuickList(){
+    const list = document.getElementById("quick-list");
+    list.innerHTML = "<h4>Quick Buttons</h4>";
+    quickButtons.forEach((item, index) => {
+      const div = document.createElement("div");
+      div.classList.add("item");
+      div.innerHTML =
+        `<span><strong>${escapeHtml(item.label)}</strong> → ${escapeHtml(item.message)}</span>
+         <button class="delete-btn" type="button">❌</button>`;
+      div.querySelector("button").addEventListener("click", () => {
+        quickButtons.splice(index, 1);
+        updateQuickList();
+        renderQuickbar();
+      });
+      list.appendChild(div);
+    });
+  }
+
+  document.getElementById("add-quick").addEventListener("click", () => {
+    const label = (document.getElementById("quick-label").value || "").trim();
+    const message = (document.getElementById("quick-message").value || "").trim();
+    if (!label || !message){ alert("Bitte Button-Text UND Nachricht eingeben."); return; }
+    quickButtons.push({ label, message });
+    updateQuickList();
+    renderQuickbar();
+    document.getElementById("quick-label").value = "";
+    document.getElementById("quick-message").value = "";
+  });
+
+  function clearChat(){
+    if (!confirm("Chat wirklich löschen?")) return;
+    history = [];
+    chatBox.innerHTML = "";
+    botState = { topic:"", intent:"", severity:0, greeted:false };
+    setDynamicQuickButtons([]);
+
+    convo.lastAction = null;
+    convo.lastCategory = null;
+    convo.lastWasCrisis = false;
+    convo.lastMatchedAt = 0;
+    convo.lastBotQuestion = "";
+    convo.lastBotAskedAt = 0;
+    convo.lastBotAskedYesNo = false;
+    convo.lastBotAskedContext = "";
+    convo.lastBotText = "";
+    convo.lastFollowUpAt = 0;
+    convo.lastBotWasFollowUp = false;
+
+    greet();
+  }
+
+  document.getElementById("clear-chat").addEventListener("click", clearChat);
+  document.getElementById("clear-chat-drawer").addEventListener("click", () => { clearChat(); closeDrawer(); });
+
+  // ==============================
+  // Greeting
+  // ==============================
+  function greet(){
+    const greetMsg =
+      "Hi! 👋 Ich bin " + botName + ". Womit kann ich dir helfen?\n\n" +
+      "Hinweis: Ich kann informieren und unterstützen, aber keine professionelle Hilfe ersetzen 🤍.";
+    addMessage(greetMsg, "bot");
+    history.push({ role: "bot", text: greetMsg, ts: Date.now() });
+    history = history.slice(-HISTORY_LIMIT);
+
+    convo.lastBotText = greetMsg;
+    markBotQuestion(greetMsg, "greet");
+  }
+
+  // Init
+  applyTheme("system");
+  renderQuickbar();
+  updateAvatarPreviews();
+  greet();
+</script>
+</body>
+</html>
